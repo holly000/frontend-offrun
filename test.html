@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Off-Run: 나만의 플랜 B 여행 처방전</title>
+    <link rel="stylesheet" href="test-style.css">
+</head>
+<body>
+    <div class="video-background">
+        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&controls=0&loop=1" frameborder="0"></iframe>
+    </div>
+
+    <div id="app">
+        <section id="start-page" class="active">
+            <h1>OFF-RUN</h1>
+            <p>오픈런 대신 오프런, 당신의 완벽한 플랜 B</p>
+            <button onclick="startTest()">테스트 시작하기</button>
+        </section>
+
+        <section id="quiz-page" class="hidden">
+            <div id="progress-bar"></div>
+            <div id="question-container">
+                <h2 id="question-text">질문이 여기에 표시됩니다.</h2>
+                <div id="answer-buttons"></div>
+            </div>
+        </section>
+
+        <section id="result-page" class="hidden">
+            <div class="result-card">
+                <h2 id="user-type">당신의 여행 타입</h2>
+                <div id="place-info">
+                    <h3 id="place-name">추천 장소</h3>
+                    <p id="place-desc"></p>
+                    <div class="realtime-badge" id="realtime-badge">서울시 실시간 데이터 기준: 쾌적🌱</div>
+                </div>
+                <div id="schedule">
+                    <h4>추천 일정</h4>
+                    <ul id="schedule-list"></ul>
+                </div>
+                <button onclick="location.reload()">다시 하기</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="test-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Planner - OFF-RUN</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" as="style">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">OFF-RUN</div>
+            <div class="nav-right">
+                <div class="user-auth-section">
+                    <span id="user-greeting" class="user-greeting"></span>
+                    <button class="auth-btn logout-btn-nav" id="logoutBtn" onclick="logout()" style="display: none;">로그아웃</button>
+                </div>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="auth-btn login-btn-nav" id="loginBtnNav">로그인</button>
+                    <button class="auth-btn signup-btn-nav" id="signupBtnNav">회원가입</button>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="quiz.html" class="nav-link">Test</a></li>
+                    <li><a href="explore.html" class="nav-link">Explore Seoul</a></li>
+                    <li><a href="my-planb.html" class="nav-link active">My Planner</a></li>
+                    <li><a href="reviews.html" class="nav-link">후기 게시판</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="saved-places-section">
+            <h2 class="section-title">My Planner</h2>
+            <p class="section-subtitle">저장한 여행지를 확인하고 일정을 계획하세요</p>
+            
+            <!-- Travel Date Selection -->
+            <div class="travel-dates-section">
+                <div class="date-input-group">
+                    <label for="startDate">여행 시작일:</label>
+                    <input type="date" id="startDate" class="date-input" onchange="updateTravelDays()">
+                </div>
+                <div class="date-input-group">
+                    <label for="endDate">여행 종료일:</label>
+                    <input type="date" id="endDate" class="date-input" onchange="updateTravelDays()">
+                </div>
+            </div>
+            
+            <!-- Dynamic Day Containers -->
+            <div id="day-containers" class="day-containers">
+                <!-- Day containers will be dynamically generated -->
+            </div>
+            
+            <div class="saved-places-section">
+                <h3 class="section-subtitle" style="margin-top: 50px; margin-bottom: 30px;">My Jjim (저장한 장소)</h3>
+                <div class="places-grid" id="savedPlacesGrid">
+                    <!-- Saved places will be dynamically generated -->
+                </div>
+                <div id="empty-state" class="empty-state hidden">
+                    <p>아직 저장한 장소가 없습니다.</p>
+                    <a href="explore.html" class="explore-link">장소 탐색하기</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="auth.js"></script>
+    <script src="my-planb.js"></script>
+</body>
+</html>

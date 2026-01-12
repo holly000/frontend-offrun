@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OFF-RUN - 서울의 플랜 B 여행 포털</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" as="style">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">OFF-RUN</div>
+            <div class="nav-right">
+                <div class="user-auth-section">
+                    <span id="user-greeting" class="user-greeting"></span>
+                    <button class="auth-btn logout-btn-nav" id="logoutBtn" onclick="logout()" style="display: none;">로그아웃</button>
+        </div>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="auth-btn login-btn-nav" id="loginBtnNav">로그인</button>
+                    <button class="auth-btn signup-btn-nav" id="signupBtnNav">회원가입</button>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link active">Home</a></li>
+                    <li><a href="quiz.html" class="nav-link">Test</a></li>
+                    <li><a href="explore.html" class="nav-link">Explore Seoul</a></li>
+                    <li><a href="my-planb.html" class="nav-link">My Planner</a></li>
+                    <li><a href="reviews.html" class="nav-link">후기 게시판</a></li>
+                </ul>
+            </div>
+            </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content login-modal-content">
+            <h2>OFF-RUN에 오신 것을 환영합니다</h2>
+            <p class="login-subtitle">닉네임을 입력해주세요</p>
+            <input type="text" id="nicknameInput" class="nickname-input" placeholder="닉네임 입력" maxlength="20">
+            <button class="login-btn" id="loginBtn">시작하기</button>
+                    </div>
+                </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content login-modal-content">
+            <h2>회원가입</h2>
+            <p class="login-subtitle">닉네임을 입력해주세요</p>
+            <input type="text" id="signupNicknameInput" class="nickname-input" placeholder="닉네임 입력" maxlength="20">
+            <button class="login-btn" id="signupBtn">가입하기</button>
+        </div>
+    </div>
+
+    <!-- Home Section with Video Background -->
+    <section id="home" class="home-section">
+        <div class="video-background">
+            <video autoplay muted loop playsinline>
+                <source src="https://videos.pexels.com/video-files/3045163/3045163-hd_1920_1080_30fps.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+        </div>
+        <div class="home-content">
+            <h1 class="home-title">OFF-RUN</h1>
+            <p class="home-subtitle">서울의 완벽한 플랜 B를 찾아보세요</p>
+            <button class="enter-btn" onclick="window.location.href='explore.html'">서울 탐험하기</button>
+        </div>
+    </section>
+
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
