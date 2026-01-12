@@ -413,6 +413,47 @@ function openModal(place) {
         </div>
     `;
     
+    // Update IDs with place.id to avoid conflicts
+    const mediaUpload = document.getElementById('mediaUpload');
+    const mediaPreview = document.getElementById('mediaPreview');
+    const mediaPreviewImg = document.getElementById('mediaPreviewImg');
+    const reviewTextEl = document.getElementById('reviewText');
+    const saveReviewBtn = document.getElementById('saveReviewBtn');
+    
+    if (mediaUpload) {
+        mediaUpload.id = `mediaUpload_${place.id}`;
+        mediaUpload.setAttribute('data-place-id', place.id);
+    }
+    if (mediaPreview) {
+        mediaPreview.id = `mediaPreview_${place.id}`;
+    }
+    if (mediaPreviewImg) {
+        mediaPreviewImg.id = `mediaPreviewImg_${place.id}`;
+        mediaPreviewImg.className = 'review-preview-img';
+    }
+    if (reviewTextEl) {
+        reviewTextEl.id = `reviewText_${place.id}`;
+        reviewTextEl.setAttribute('data-place-id', place.id);
+    }
+    if (saveReviewBtn) {
+        saveReviewBtn.setAttribute('data-place-id', place.id);
+    }
+    
+    // Update label for attribute
+    const mediaUploadLabel = document.querySelector('.media-upload-label');
+    if (mediaUploadLabel && mediaUpload) {
+        mediaUploadLabel.setAttribute('for', `mediaUpload_${place.id}`);
+    }
+    
+    // Clear media preview when opening modal for a new place
+    if (mediaUpload) mediaUpload.value = '';
+    if (mediaPreview) mediaPreview.style.display = 'none';
+    if (mediaPreviewImg) mediaPreviewImg.src = '';
+    if (reviewTextEl) reviewTextEl.value = '';
+    
+    // Clear compressed image
+    window.currentCompressedImage = null;
+    
     loadPlaceData(place.id);
     
     modal.classList.add('show');
@@ -424,19 +465,34 @@ function loadPlaceData(placeId) {
     const savedData = localStorage.getItem(`place_${placeId}_reviews`);
     if (savedData) {
         const reviews = JSON.parse(savedData);
-        renderReviews(reviews);
+        renderReviews(reviews, placeId);
     } else {
         reviewsContainer.innerHTML = '';
     }
-    reviewText.value = '';
+    
+    // Clear inputs using dynamic IDs
+    const reviewTextEl = document.getElementById(`reviewText_${placeId}`) || document.getElementById('reviewText');
+    const mediaUpload = document.getElementById(`mediaUpload_${placeId}`) || document.getElementById('mediaUpload');
+    const mediaPreview = document.getElementById(`mediaPreview_${placeId}`) || document.getElementById('mediaPreview');
+    const mediaPreviewImg = document.getElementById(`mediaPreviewImg_${placeId}`) || document.getElementById('mediaPreviewImg');
+    
+    if (reviewTextEl) reviewTextEl.value = '';
+    if (mediaUpload) mediaUpload.value = '';
+    if (mediaPreview) mediaPreview.style.display = 'none';
+    if (mediaPreviewImg) mediaPreviewImg.src = '';
+    
+    // Clear compressed image
+    window.currentCompressedImage = null;
 }
 
 // Render reviews list
-function renderReviews(reviews) {
+function renderReviews(reviews, placeId) {
     if (!reviews || reviews.length === 0) {
         reviewsContainer.innerHTML = '';
         return;
     }
+    
+    const targetPlaceId = placeId || currentPlaceId;
     
     reviewsContainer.innerHTML = reviews.map((review, index) => `
         <div class="review-item">
@@ -444,9 +500,9 @@ function renderReviews(reviews) {
                 <span class="review-author">${review.author || '익명'}</span>
                 <span class="review-date">${formatDate(review.date)}</span>
             </div>
-            ${review.media ? `<div class="review-media"><img src="${review.media}" alt="Review media" style="max-width: 100%; border-radius: 8px; margin: 10px 0;"></div>` : ''}
+            ${review.media ? `<div class="review-media"><img src="${review.media}" alt="Review media"></div>` : ''}
             <p class="review-content">${review.text}</p>
-            <button class="delete-review-btn" onclick="deleteReview(${index})" aria-label="Delete review" style="position: absolute; top: 12px; right: 12px;">×</button>
+            <button class="delete-review-btn" onclick="deleteReview(${index}, ${targetPlaceId})" aria-label="Delete review" style="position: absolute; top: 12px; right: 12px;">×</button>
         </div>
     `).join('');
 }
@@ -456,35 +512,107 @@ function formatDate(dateString) {
     return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+// Resize image using canvas to reduce file size
+// Make it globally accessible for inline scripts
+window.resizeImage = function(file, maxWidth = 400, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                
+                // Calculate new dimensions maintaining aspect ratio
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // Convert to JPEG format with compression
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                resolve(compressedDataUrl);
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
+
 // Delete review - must be global for onclick
-window.deleteReview = function(index) {
-    const savedData = localStorage.getItem(`place_${currentPlaceId}_reviews`);
+window.deleteReview = function(index, placeId) {
+    const targetPlaceId = placeId || currentPlaceId;
+    const savedData = localStorage.getItem(`place_${targetPlaceId}_reviews`);
     if (savedData) {
         const reviews = JSON.parse(savedData);
         reviews.splice(index, 1);
-        localStorage.setItem(`place_${currentPlaceId}_reviews`, JSON.stringify(reviews));
-        renderReviews(reviews);
+        if (reviews.length === 0) {
+            localStorage.removeItem(`place_${targetPlaceId}_reviews`);
+            reviewsContainer.innerHTML = '';
+        } else {
+            localStorage.setItem(`place_${targetPlaceId}_reviews`, JSON.stringify(reviews));
+            renderReviews(reviews, targetPlaceId);
+        }
     }
 }
 
 // Save review to localStorage
 function saveReview(placeId, reviewText, media = null) {
-    if (!reviewText.trim()) return;
+    if (!reviewText || !reviewText.trim()) {
+        console.error('리뷰 텍스트가 비어있습니다.');
+        return false;
+    }
+    
+    if (!placeId) {
+        console.error('placeId가 없습니다.');
+        return false;
+    }
     
     const savedData = localStorage.getItem(`place_${placeId}_reviews`);
     const reviews = savedData ? JSON.parse(savedData) : [];
     const nickname = localStorage.getItem('userNickname') || '익명';
     
-    reviews.push({
-        text: reviewText,
+    const newReview = {
+        text: reviewText.trim(),
         date: new Date().toISOString(),
         author: nickname,
         media: media,
         likes: 0
-    });
+    };
     
-    localStorage.setItem(`place_${placeId}_reviews`, JSON.stringify(reviews));
-    renderReviews(reviews);
+    reviews.push(newReview);
+    
+    try {
+        const reviewsJson = JSON.stringify(reviews);
+        localStorage.setItem(`place_${placeId}_reviews`, reviewsJson);
+        console.log(`리뷰 저장 완료: place_${placeId}_reviews`, reviews);
+        
+        // Reload and render reviews
+        renderReviews(reviews, placeId);
+        return true;
+    } catch (error) {
+        console.error('리뷰 저장 실패:', error);
+        
+        // Check if it's a quota exceeded error
+        if (error.name === 'QuotaExceededError' || error.code === 22 || error.code === 1014) {
+            alert('저장 공간이 부족합니다. 이미지 크기를 줄이거나 이전 리뷰를 삭제해주세요.');
+        } else {
+            alert('리뷰 저장에 실패했습니다. 다시 시도해주세요.');
+        }
+        
+        // Remove the failed review from array
+        reviews.pop();
+        return false;
+    }
 }
 
 // Close modal
@@ -530,28 +658,51 @@ companionFilterButtons.forEach(btn => {
     });
 });
 
-// Save review
-saveReviewBtn.addEventListener('click', () => {
-    if (currentPlaceId && reviewText.value.trim()) {
-        const mediaUpload = document.getElementById('mediaUpload');
-        const mediaPreview = document.getElementById('mediaPreview');
-        const mediaPreviewImg = document.getElementById('mediaPreviewImg');
-        const currentMedia = (mediaPreviewImg && mediaPreviewImg.src && mediaPreview.style.display !== 'none') ? mediaPreviewImg.src : null;
+// Save review - use event delegation to handle dynamically updated IDs
+document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'saveReviewBtn' || e.target.classList.contains('save-review-btn')) {
+        const placeId = e.target.getAttribute('data-place-id') || currentPlaceId;
+        if (!placeId) return;
         
-        saveReview(currentPlaceId, reviewText.value.trim(), currentMedia);
-        reviewText.value = '';
+        const reviewTextEl = document.getElementById(`reviewText_${placeId}`) || document.getElementById('reviewText');
+        const mediaPreview = document.getElementById(`mediaPreview_${placeId}`) || document.getElementById('mediaPreview');
+        const mediaPreviewImg = document.getElementById(`mediaPreviewImg_${placeId}`) || document.getElementById('mediaPreviewImg');
         
-        // Clear media
+        if (!reviewTextEl || !reviewTextEl.value.trim()) {
+            alert('리뷰 내용을 입력해주세요.');
+            return;
+        }
+        
+        // Use preview image (or video) if visible - get compressed image from window object or preview
+        let currentMedia = null;
+        if (mediaPreviewImg && mediaPreviewImg.src && mediaPreview && mediaPreview.style.display !== 'none') {
+            // Use compressed image if available, otherwise use preview src
+            currentMedia = window.currentCompressedImage || mediaPreviewImg.src;
+        }
+        
+        // Save review with placeId
+        const saveSuccess = saveReview(parseInt(placeId), reviewTextEl.value.trim(), currentMedia);
+        
+        // Clear compressed image after saving
+        if (saveSuccess) {
+            window.currentCompressedImage = null;
+        }
+        
+        // Clear inputs
+        reviewTextEl.value = '';
+        const mediaUpload = document.getElementById(`mediaUpload_${placeId}`) || document.getElementById('mediaUpload');
         if (mediaUpload) mediaUpload.value = '';
         if (mediaPreview) mediaPreview.style.display = 'none';
+        if (mediaPreviewImg) mediaPreviewImg.src = '';
         
-        const originalText = saveReviewBtn.textContent;
-        saveReviewBtn.textContent = 'Saved! ✓';
-        saveReviewBtn.style.backgroundColor = '#5a7a1d';
+        // Show success message
+        const originalText = e.target.textContent;
+        e.target.textContent = 'Saved! ✓';
+        e.target.style.backgroundColor = '#5a7a1d';
         
         setTimeout(() => {
-            saveReviewBtn.textContent = originalText;
-            saveReviewBtn.style.backgroundColor = '#6B8E23';
+            e.target.textContent = originalText;
+            e.target.style.backgroundColor = '#6B8E23';
         }, 2000);
     }
 });

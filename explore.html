@@ -89,12 +89,12 @@
                     <h3 class="modal-section-title">Your Review</h3>
                     <div id="reviews-container"></div>
                     <div class="media-upload-section">
-                        <input type="file" id="mediaUpload" accept="image/*,video/*" style="display: none;">
+                        <input type="file" id="mediaUpload" class="media-upload-input" accept="image/*,video/*" style="display: none;">
                         <label for="mediaUpload" class="media-upload-label">
                             <span>📷 사진/동영상 업로드</span>
                         </label>
                         <div id="mediaPreview" class="media-preview" style="display: none;">
-                            <img id="mediaPreviewImg" src="" alt="Preview" style="max-width: 100%; border-radius: 8px; margin-top: 10px;">
+                            <img id="mediaPreviewImg" class="review-preview-img" src="" alt="Preview">
                             <button class="remove-media-btn" onclick="removeMedia()">×</button>
                         </div>
                     </div>
@@ -113,49 +113,79 @@
     <script src="auth.js"></script>
     <script src="explore.js"></script>
     <script>
-        // Media upload functionality
-        const mediaUpload = document.getElementById('mediaUpload');
-        const mediaPreview = document.getElementById('mediaPreview');
-        const mediaPreviewImg = document.getElementById('mediaPreviewImg');
-        let currentMedia = null;
-
-        mediaUpload.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    currentMedia = event.target.result;
-                    mediaPreviewImg.src = currentMedia;
+        // Handle image upload with compression
+        async function handleImageUpload(file, placeId) {
+            if (!file || !file.type.startsWith('image/')) {
+                alert('이미지 파일만 업로드 가능합니다.');
+                return null;
+            }
+            
+            try {
+                // Wait for resizeImage to be available (from explore.js)
+                if (typeof window.resizeImage !== 'function') {
+                    // Fallback: wait a bit for script to load
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                
+                if (typeof window.resizeImage !== 'function') {
+                    throw new Error('이미지 압축 함수를 사용할 수 없습니다.');
+                }
+                
+                // Resize and compress image
+                const compressedDataUrl = await window.resizeImage(file, 400, 0.8);
+                
+                const mediaPreviewId = placeId ? `mediaPreview_${placeId}` : 'mediaPreview';
+                const mediaPreviewImgId = placeId ? `mediaPreviewImg_${placeId}` : 'mediaPreviewImg';
+                
+                const mediaPreview = document.getElementById(mediaPreviewId);
+                const mediaPreviewImg = document.getElementById(mediaPreviewImgId);
+                
+                if (mediaPreviewImg) {
+                    mediaPreviewImg.src = compressedDataUrl;
+                    mediaPreviewImg.className = 'review-preview-img';
+                }
+                if (mediaPreview) {
                     mediaPreview.style.display = 'block';
-                };
-                reader.readAsDataURL(file);
+                }
+                
+                // Store compressed image data
+                window.currentCompressedImage = compressedDataUrl;
+                return compressedDataUrl;
+            } catch (error) {
+                console.error('이미지 처리 실패:', error);
+                alert('이미지 처리에 실패했습니다. 다시 시도해주세요.');
+                return null;
+            }
+        }
+        
+        // Media upload functionality - use event delegation for dynamic IDs
+        document.addEventListener('change', async (e) => {
+            if (e.target && (e.target.id === 'mediaUpload' || e.target.id.startsWith('mediaUpload_'))) {
+                const file = e.target.files[0];
+                if (file) {
+                    const placeId = e.target.getAttribute('data-place-id') || e.target.id.replace('mediaUpload_', '') || '';
+                    await handleImageUpload(file, placeId);
+                }
             }
         });
 
         window.removeMedia = function() {
-            currentMedia = null;
-            mediaPreview.style.display = 'none';
-            mediaUpload.value = '';
+            const placeId = window.currentPlaceId || '';
+            const mediaPreviewId = placeId ? `mediaPreview_${placeId}` : 'mediaPreview';
+            const mediaPreviewImgId = placeId ? `mediaPreviewImg_${placeId}` : 'mediaPreviewImg';
+            const mediaUploadId = placeId ? `mediaUpload_${placeId}` : 'mediaUpload';
+            
+            const mediaPreview = document.getElementById(mediaPreviewId);
+            const mediaUpload = document.getElementById(mediaUploadId);
+            const mediaPreviewImg = document.getElementById(mediaPreviewImgId);
+            
+            if (mediaPreview) mediaPreview.style.display = 'none';
+            if (mediaUpload) mediaUpload.value = '';
+            if (mediaPreviewImg) mediaPreviewImg.src = '';
+            
+            // Clear compressed image
+            window.currentCompressedImage = null;
         };
-
-        // Update save review to include media
-        document.getElementById('saveReviewBtn').addEventListener('click', function() {
-            const reviewText = document.getElementById('reviewText');
-            if (window.currentPlaceId && reviewText.value.trim()) {
-                window.saveReview(window.currentPlaceId, reviewText.value.trim(), currentMedia);
-                reviewText.value = '';
-                removeMedia();
-                
-                const originalText = this.textContent;
-                this.textContent = 'Saved! ✓';
-                this.style.backgroundColor = '#5a7a1d';
-                
-                setTimeout(() => {
-                    this.textContent = originalText;
-                    this.style.backgroundColor = '#6B8E23';
-                }, 2000);
-            }
-        });
 
         // Load user greeting
         document.addEventListener('DOMContentLoaded', function() {

@@ -69,7 +69,7 @@ function renderReviews(sortBy = 'latest') {
                     </div>
                 </div>
             </div>
-            ${review.media ? `<div class="review-media"><img src="${review.media}" alt="Review media" style="max-width: 100%; border-radius: 8px; margin: 15px 0;"></div>` : ''}
+            ${review.media ? `<div class="review-media"><img src="${review.media}" alt="Review media" style="max-width: 300px; max-height: 300px; width: auto; height: auto; object-fit: contain; border-radius: 8px; margin: 15px 0;"></div>` : ''}
             <p class="review-content">${review.text}</p>
             <div class="review-actions">
                 <button class="like-btn" onclick="toggleLikeBoard(${review.placeId}, ${review.reviewIndex})">
